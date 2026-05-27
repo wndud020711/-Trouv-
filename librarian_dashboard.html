@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trouvé — AI 기반 수서 업무 자동화 시스템</title>
+    <link rel="stylesheet" href="librarian_styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="app-container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-book-open-reader"></i>
+            <span>Trouvé</span>
+        </div>
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active" data-target="view-home">
+                <i class="fa-solid fa-house"></i>홈
+            </a>
+            <a href="#" class="nav-item" data-target="view-news">
+                <i class="fa-solid fa-newspaper"></i>뉴스
+            </a>
+            <a href="#" class="nav-item" data-target="view-ai-results">
+                <i class="fa-solid fa-robot"></i>AI 자료 추출 결과
+            </a>
+            <a href="#" class="nav-item" data-target="view-notifications">
+                <i class="fa-solid fa-bell"></i>알림 서비스
+            </a>
+            <a href="#" class="nav-item" data-target="view-board">
+                <i class="fa-solid fa-comments"></i>도서 게시판
+            </a>
+            <a href="#" class="nav-item" data-target="view-community">
+                <i class="fa-solid fa-users"></i>사서 커뮤니티
+            </a>
+            <a href="#" class="nav-item">
+                <i class="fa-solid fa-gear"></i>설정
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <button class="logout-btn" onclick="sessionStorage.clear(); window.location.href='index.html';">
+                <i class="fa-solid fa-right-from-bracket"></i>로그아웃
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-title">
+                <div class="welcome-banner" id="librarianWelcomeMessage"></div>
+                <h1 id="pageTitle">홈 대시보드</h1>
+                <p id="pageSubtitle">수서 업무 현황을 한눈에 확인하세요.</p>
+            </div>
+            <div class="user-profile">
+                <img src="assets/user_avatar.png" alt="User Profile" class="avatar-img">
+                <div class="user-info-text"><span class="user-name-role"><span id="userNameDisplay" class="user-name"></span> 사서</span></div>
+            </div>
+        </header>
+
+        <!-- ══ HOME VIEW ══ -->
+        <section id="view-home" class="dashboard-view active">
+
+            <!-- Two-column layout matching the sketch -->
+            <div class="home-layout">
+
+                <!-- LEFT COLUMN: Stat cards stacked + AI results table -->
+                <div class="home-left">
+                    <!-- Library & Publishing Issues News Section -->
+                    <div class="news-section">
+                        <div class="news-header">
+                            <h3 class="news-section-title"><i class="fa-solid fa-newspaper text-primary"></i> 도서관 · 출판 주요 이슈 뉴스</h3>
+                            <p class="news-section-subtitle">도서관 정책 변화, 출판계 동향, 베스트셀러 및 최신 AI 디지털 기술 정보 브리핑</p>
+                        </div>
+                        
+                        <!-- News Grid Container (Rendered by JS) -->
+                        <div id="newsGrid" class="news-grid">
+                            <!-- Dynamically generated in JS -->
+                        </div>
+                    </div>
+
+                    <!-- AI Results Table below cards -->
+                    <div class="card home-table-card">
+                        <div class="card-header-row">
+                            <div>
+                                <h3 class="card-title">AI 자료 추출 결과</h3>
+                                <p class="card-subtitle">구매 가능한 실제 도서 목록</p>
+                            </div>
+                            <button class="btn-text" onclick="switchView('view-ai-results')">전체 보기 <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                        <div class="table-container">
+                            <table class="results-table">
+                                <thead>
+                                    <tr>
+                                        <th>교재명</th>
+                                        <th>교수명</th>
+                                        <th>학과명</th>
+                                        <th>구매 여부</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="homeTableBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Pie chart on top + Purchase status below -->
+                <div class="home-right">
+                    <!-- Pie Chart -->
+                    <div class="card chart-card">
+                        <h3 class="card-title">자료 구성 현황</h3>
+                        <p class="card-subtitle">AI 분석 결과 기준</p>
+                        <div class="pie-wrapper">
+                            <canvas id="pieChart" width="160" height="160"></canvas>
+                            <div class="pie-legend">
+                                <div class="legend-item">
+                                    <span class="legend-dot" style="background:#4f46e5;"></span>
+                                    <span>실제 도서</span>
+                                    <strong>42건 (33.9%)</strong>
+                                </div>
+                                <div class="legend-item">
+                                    <span class="legend-dot" style="background:#f59e0b;"></span>
+                                    <span>일반 자료 (PPT 등)</span>
+                                    <strong>82건 (66.1%)</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                                        <div class="card purchase-card">
+  <h3 class="card-title">구매 요청 현황</h3>
+  <p class="card-subtitle">이번 학기 수서 진행 상태</p>
+  <div class="purchase-status">
+    <div class="status-item">
+      <div class="status-left">
+        <span class="status-dot warning"></span>
+        <span class="status-label">구매 대기</span>
+      </div>
+      <span class="status-value text-warning">12건</span>
+    </div>
+    <div class="status-item">
+      <div class="status-left">
+        <span class="status-dot primary"></span>
+        <span class="status-label">구매 진행 중</span>
+      </div>
+      <span class="status-value text-primary">8건</span>
+    </div>
+    <div class="status-item">
+      <div class="status-left">
+        <span class="status-dot success"></span>
+        <span class="status-label">구매 완료 (이번 달)</span>
+      </div>
+      <span class="status-value text-success">35건</span>
+    </div>
+  </div>
+  <p class="progress-label">전체 진행률</p>
+  <div class="progress-bar-outer">
+    <div class="progress-bar-inner" style="width: 65%;"></div>
+  </div>
+  <p class="progress-pct">65% 완료 (65 / 100건)</p>
+</div>
+                    
+                    <div class="card professor-status-card">
+                      <div class="card-header-row">
+                        <h3 class="card-title">교수 자료 작성 현황</h3>
+                        <button class="btn-text" onclick="switchView('view-notifications')">전체 보기 <i class="fa-solid fa-arrow-right"></i></button>
+                      </div>
+                      <div class="status-overview">
+                        <div class="status-item"><span class="status-label">미작성</span><span class="status-value">25%</span></div>
+                        <div class="status-item"><span class="status-label">작성 대기중</span><span class="status-value">10%</span></div>
+                        <div class="status-item"><span class="status-label">작성 완료</span><span class="status-value">65%</span></div>
+                      </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ══ NEWS VIEW ══ -->
+        <section id="view-news" class="dashboard-view hidden">
+            <div class="card" style="text-align: left;">
+                <div class="news-header" style="margin-bottom: 24px; border-left: 4px solid var(--primary); padding-left: 12px;">
+                    <h2 style="font-size: 20px; font-weight: 700; color: var(--text-main);"><i class="fa-solid fa-newspaper text-primary"></i> 도서관 · 출판 주요 뉴스</h2>
+                    <p style="color:var(--text-muted); font-size: 13px; margin-top:4px;">도서관 정책 변화, 출판계 동향, 베스트셀러 및 최신 AI 디지털 기술 정보를 상세히 제공합니다.</p>
+                </div>
+                
+                <div id="fullNewsGrid" class="news-grid">
+                    <!-- Dynamically generated in JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ══ NEWS DETAIL VIEW ══ -->
+        <section id="view-news-detail" class="dashboard-view hidden">
+            <div class="card" style="text-align: left; padding: 0; overflow: hidden; border-radius: var(--radius-lg);">
+                <div class="news-detail-banner" id="detailBanner" style="height: 240px; background-size: cover; background-position: center; position: relative;">
+                    <div style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.7));"></div>
+                    <button class="btn-outline" onclick="goBackToNewsList()" style="position: absolute; top: 20px; left: 24px; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; background: rgba(255,255,255,0.9); border: none; padding: 6px 12px; border-radius: var(--radius-md); cursor: pointer;">
+                        <i class="fa-solid fa-arrow-left"></i> 목록으로
+                    </button>
+                    <div style="position: absolute; bottom: 20px; left: 28px; right: 28px; color: white;">
+                        <span class="badge" id="detailCategory" style="background: var(--primary); color: white; margin-bottom: 6px; font-size: 11px;">카테고리</span>
+                        <h2 id="detailTitle" style="font-size: 22px; font-weight: 700; margin: 4px 0 0 0; text-shadow: 0 2px 4px rgba(0,0,0,0.5); color: white;">뉴스 제목</h2>
+                    </div>
+                </div>
+                <div style="padding: 28px; background: var(--surface);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 13px; color: var(--text-muted); border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+                        <span>작성일자: <strong id="detailDate" style="color: var(--text-main);">2026. 05. 25</strong></span>
+                    </div>
+                    <div class="news-detail-body" id="detailContent" style="font-size: 14.5px; line-height: 1.8; color: var(--text-main);">뉴스 상세 본문</div>
+                    <div style="display: flex; justify-content: flex-end; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px;">
+                        <button type="button" class="btn-primary" onclick="goBackToNewsList()">목록으로</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══ AI RESULTS VIEW ══ -->
+        <section id="view-ai-results" class="dashboard-view hidden">
+            <div class="card">
+                <div class="results-header">
+                    <div>
+                        <h2>AI 자료 추출 및 검증 결과</h2>
+                        <p style="color:var(--text-muted); margin-top:4px;">교수자가 업로드한 수업자료를 AI가 분석하여 실제 도서를 추출한 결과입니다.</p>
+                    </div>
+                    <div class="filter-controls">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="filterBooksToggle">
+                            <span class="slider round"></span>
+                        </label>
+                        <span class="toggle-label">구매 가능 도서만 보기</span>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th width="50"><input type="checkbox" id="selectAll"></th>
+                                <th>교수명</th>
+                                <th>학과명</th>
+                                <th>교재명 (도서자료 URI)</th>
+                                <th>AI 분석</th>
+                                <th>구매 가능 여부 및 가격</th>
+                                <th>메모</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resultsTableBody"></tbody>
+                    </table>
+                </div>
+                
+                <!-- Purchase Summary Area -->
+                <div id="purchaseSummaryArea" class="purchase-summary-container" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 24px; background: var(--secondary); border-radius: var(--radius-md); margin-top: 20px; font-weight: 600; font-size: 14px; text-align: left; border: 1px solid var(--border);">
+                    <div>선택한 교재: <span id="summaryCount" style="color: var(--primary); font-size: 16px; font-weight: 700;">0</span>권</div>
+                    <div>합계 금액: <span id="summaryAmount" style="color: var(--primary); font-size: 18px; font-weight: 700;">0</span>원</div>
+                </div>
+
+                <div class="table-actions">
+                    <button class="btn-outline" id="cartBtn" disabled><i class="fa-solid fa-cart-shopping"></i> 장바구니</button>
+                    <button class="btn-primary" id="buyNowBtn" disabled><i class="fa-solid fa-credit-card"></i> 바로 구매</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ══ BOARD VIEW ══ -->
+        <section id="view-board" class="dashboard-view hidden">
+            <!-- Board Top Bar -->
+            <div class="board-topbar">
+                <button class="btn-primary board-write-btn" onclick="openPostModal('board')">
+                    <i class="fa-solid fa-pen-to-square"></i> 글쓰기
+                </button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="board-search-row">
+                <div class="board-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="boardSearchInput" placeholder="제목 또는 내용으로 검색..." oninput="renderBoard()">
+                </div>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="board-tabs" id="boardTabs">
+                <button class="board-tab active" data-category="전체">전체</button>
+                <button class="board-tab" data-category="공지사항">📢 공지사항</button>
+                <button class="board-tab" data-category="구매의견">📋 구매의견</button>
+                <button class="board-tab" data-category="중복확인">🔍 중복확인</button>
+                <button class="board-tab" data-category="예산이슈">💰 예산이슈</button>
+                <button class="board-tab" data-category="전자책 현황">📱 전자책 현황</button>
+                <button class="board-tab" data-category="기타">📁 기타</button>
+            </div>
+
+            <!-- Sort Tabs -->
+            <div class="board-sort-row">
+                <button class="board-sort-btn active" data-sort="latest"><i class="fa-solid fa-clock-rotate-left"></i> 최신순</button>
+                <button class="board-sort-btn" data-sort="popular"><i class="fa-solid fa-fire"></i> 인기순</button>
+                <span class="board-post-count" id="boardPostCount"></span>
+            </div>
+
+            <!-- Post List -->
+            <div class="board-post-list" id="boardPostList"></div>
+        </section>
+
+        <!-- ══ COMMUNITY VIEW ══ -->
+        <section id="view-community" class="dashboard-view hidden">
+            <!-- Community Top Bar -->
+            <div class="board-topbar">
+                <button class="btn-primary board-write-btn" onclick="openPostModal('community')">
+                    <i class="fa-solid fa-pen-to-square"></i> 글쓰기</button>
+            </div>
+
+            <!-- Search Bar -->
+            <div class="board-search-row">
+                <div class="board-search-wrap">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="communitySearchInput" placeholder="제목 또는 내용으로 검색..." oninput="renderCommunity()">
+                </div>
+            </div>
+
+            <!-- Category Tabs -->
+            <div class="board-tabs" id="communityTabs">
+                <button class="board-tab active" data-category="전체">전체</button>
+                <button class="board-tab" data-category="일상">☕ 일상</button>
+                <button class="board-tab" data-category="고민거리">💬 고민거리</button>
+                <button class="board-tab" data-category="정보공유">💡 정보공유</button>
+            </div>
+
+            <!-- Sort Tabs -->
+            <div class="board-sort-row">
+                <button class="board-sort-btn active" data-sort="latest"><i class="fa-solid fa-clock-rotate-left"></i> 최신순</button>
+                <button class="board-sort-btn" data-sort="popular"><i class="fa-solid fa-fire"></i> 인기순</button>
+                <span class="board-post-count" id="communityPostCount"></span>
+            </div>
+
+            <!-- Post List -->
+            <div class="board-post-list" id="communityPostList"></div>
+        </section>
+<section id="view-notifications" class="dashboard-view hidden">
+  <div class="notification-layout">
+    <!-- LEFT PANE: Scheduling & AI Auto Notification Timeline -->
+    <div class="notification-sidebar-pane">
+      <!-- 1. Schedule Setting Card -->
+      <div class="schedule-setting-card">
+        <h3 class="card-title"><i class="fa-solid fa-calendar-days text-primary"></i> 강의자료 제출 일정 설정</h3>
+        <p class="card-subtitle" style="margin-bottom:16px;">제출 기간을 설정하여 AI 알림 일정을 생성합니다.</p>
+        
+        <div class="schedule-grid">
+          <!-- 작성 기간 -->
+          <div class="schedule-group">
+            <div class="schedule-group-title">
+              <i class="fa-solid fa-pen-clip"></i> 작성 기간
+            </div>
+            <div class="date-inputs-row">
+              <div class="date-input-wrap">
+                <label>시작일</label>
+                <input type="date" id="scheduleWriteStart" value="2026-02-01">
+              </div>
+              <div class="date-input-wrap">
+                <label>마감일</label>
+                <input type="date" id="scheduleWriteEnd" value="2026-02-10">
+              </div>
+            </div>
+          </div>
+          
+          <!-- 변경 기간 -->
+          <div class="schedule-group">
+            <div class="schedule-group-title">
+              <i class="fa-solid fa-arrows-rotate"></i> 변경 기간
+            </div>
+            <div class="date-inputs-row">
+              <div class="date-input-wrap">
+                <label>시작일</label>
+                <input type="date" id="scheduleModifyStart" value="2026-02-19">
+              </div>
+              <div class="date-input-wrap">
+                <label>마감일</label>
+                <input type="date" id="scheduleModifyEnd" value="2026-02-23">
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <button class="btn-primary w-full" id="btnSaveSchedule" onclick="saveNotificationSchedule()">
+          <i class="fa-solid fa-clock-rotate-left"></i> 일정 저장 & AI 알림 생성
+        </button>
+      </div>
+
+      <!-- 2. AI Generated Timeline Card -->
+      <div class="timeline-card">
+        <h3 class="card-title"><i class="fa-solid fa-robot text-primary"></i> AI 자동 알림 발송 일정</h3>
+        <p class="card-subtitle" style="margin-bottom:12px;">제출 상태 및 일정을 감시하여 자동 알림을 발송합니다.</p>
+        
+        <div class="timeline-track" id="aiTimelineTrack">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT PANE: Submission summary cards, detailed list, recent notifications log -->
+    <div class="notification-main-content">
+      <!-- 1. Submission Summary Cards -->
+      <div class="premium-summary-row">
+        <!-- 미작성 -->
+        <div class="stat-glow-card danger">
+          <div class="stat-icon-wrap">
+            <i class="fa-solid fa-file-circle-xmark"></i>
+          </div>
+          <div class="stat-details">
+            <span class="stat-count" id="summaryNotStarted">0</span>
+            <span class="stat-name">미작성 교수 수</span>
+          </div>
+        </div>
+        
+        <!-- 작성 대기중 -->
+        <div class="stat-glow-card warning">
+          <div class="stat-icon-wrap">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+          <div class="stat-details">
+            <span class="stat-count" id="summaryPending">0</span>
+            <span class="stat-name">작성 대기중 교수 수</span>
+          </div>
+        </div>
+        
+        <!-- 작성 완료 -->
+        <div class="stat-glow-card success">
+          <div class="stat-icon-wrap">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <div class="stat-details">
+            <span class="stat-count" id="summaryCompleted">0</span>
+            <span class="stat-name">작성 완료 교수 수</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Row: Manual triggers -->
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="card-title" style="margin-bottom:0; font-size:16px;"><i class="fa-solid fa-list-check text-primary"></i> 전체 교수 자료 제출 현황</div>
+        <button class="btn-primary" id="btnBulkAlert" onclick="triggerBulkAlert()" style="padding:8px 16px; font-size:13px; background:linear-gradient(135deg, var(--primary), var(--purple));">
+          <i class="fa-solid fa-paper-plane"></i> 미제출자 대상 알림 일괄 발송 (우선 전송)
+        </button>
+      </div>
+
+      <!-- 2. Detailed Submission Table Card -->
+      <div class="card submission-list-card" style="padding:0; overflow:hidden;">
+        <div class="table-container">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>교수명</th>
+                <th>소속 학과</th>
+                <th>자료명</th>
+
+                <th>상태</th>
+                <th>수동 조치</th>
+              </tr>
+            </thead>
+            <tbody id="notificationTableBody">
+              <!-- JS will populate rows -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. Recent Alerts Log Card -->
+      <div class="card recent-notifications-card">
+        <h3 class="card-title"><i class="fa-solid fa-clock-rotate-left text-primary"></i> 최근 알림 발송 및 변경 이력</h3>
+        <p class="card-subtitle" style="margin-bottom:16px;">AI 자동 알림 및 사서 수동 조치 이력입니다.</p>
+        <ul class="recent-alerts-list" id="recentAlertsList">
+          <!-- Filled dynamically by JS -->
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+    </main>
+</div>
+
+<!-- Write Post Modal -->
+<div id="writePostModal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div>
+                <h3 id="modalTitle">새 글 작성</h3>
+                <p style="font-size:12px;color:var(--text-muted);margin-top:2px;"><i class="fa-solid fa-user-secret"></i> 익명으로 작성됩니다</p>
+            </div>
+            <button class="btn-icon" onclick="closeModal('writePostModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="writePostForm">
+            <input type="hidden" id="postBoardType" value="board">
+            <div class="form-group">
+                <label>카테고리</label>
+                <select id="postCategory" required>
+                    <!-- Dynamically populated in JS -->
+                </select>
+            </div>
+            <div class="form-group">
+                <label>제목</label>
+                <input type="text" id="postTitle" required placeholder="제목을 입력하세요.">
+            </div>
+            <div class="form-group">
+                <label>내용</label>
+                <textarea id="postContent" rows="6" required placeholder="무엇이든 편하게 작성해주세요. 익명으로 게시됩니다."></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:12px; margin-top:16px;">
+                <button type="button" class="btn-outline" onclick="closeModal('writePostModal')">취소</button>
+                <button type="submit" class="btn-primary"><i class="fa-solid fa-paper-plane"></i> 익명으로 등록</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Memo Modal -->
+<div id="memoModal" class="modal hidden">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>사서 리뷰 메모</h3>
+            <button class="btn-icon" onclick="closeModal('memoModal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <p id="memoBookTitle" style="color:var(--text-muted); margin-bottom:16px;"></p>
+        <form id="memoForm">
+            <input type="hidden" id="memoBookId">
+            <div class="form-group">
+                <label>도서관 소장 현황</label>
+                <select id="memoHoldingStatus">
+                    <option value="none">미소장 (구매 필요)</option>
+                    <option value="available">소장 중 (추가 구매 불필요)</option>
+                    <option value="borrowed">소장 중이나 대출 중 (추가 구매 고려)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label style="display:flex;align-items:center;gap:8px;">
+                    <input type="checkbox" id="memoEbook"> 전자책(E-Book) 보유 중
+                </label>
+            </div>
+            <div class="form-group">
+                <label>추가 코멘트</label>
+                <textarea id="memoText" rows="3" placeholder="기타 의견 작성..."></textarea>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:16px;">
+                <button type="button" class="btn-outline" onclick="closeModal('memoModal')">취소</button>
+                <button type="submit" class="btn-primary">메모 저장</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- News Detail Modal -->
+<div id="newsModal" class="modal hidden">
+    <div class="modal-content" style="max-width: 650px; padding: 0; overflow: hidden; border-radius: var(--radius-lg);">
+        <div class="news-modal-banner" id="newsModalBanner" style="height: 220px; background-size: cover; background-position: center; position: relative;">
+            <div class="news-modal-overlay" style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.75));"></div>
+            <button class="btn-icon" onclick="closeModal('newsModal')" style="position: absolute; top: 20px; right: 20px; color: white; background: rgba(0,0,0,0.4); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; z-index: 10;">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div style="position: absolute; bottom: 20px; left: 24px; right: 24px; color: white; text-align: left;">
+                <span class="badge" id="newsModalCategory" style="margin-bottom: 8px; background: var(--primary); color: white;">카테고리</span>
+                <h2 id="newsModalTitle" style="font-size: 20px; font-weight: 700; text-shadow: 0 2px 4px rgba(0,0,0,0.5); line-height: 1.4; color: white; margin: 4px 0 0 0;">뉴스 제목</h2>
+            </div>
+        </div>
+        <div style="padding: 28px; background: var(--surface); text-align: left;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; font-size: 13px; color: var(--text-muted); border-bottom: 1px solid var(--border); padding-bottom: 12px;">
+                <span>작성일자: <strong id="newsModalDate" style="color: var(--text-main);">2026. 05. 25</strong></span>
+            </div>
+            <div class="news-modal-body" id="newsModalContent" style="font-size: 14px; line-height: 1.8; color: var(--text-main); max-height: 250px; overflow-y: auto; padding-right: 8px;">
+                뉴스 본문 내용
+            </div>
+            <div style="display: flex; justify-content: flex-end; margin-top: 24px; border-top: 1px solid var(--border); padding-top: 16px;">
+                <button type="button" class="btn-primary" onclick="closeModal('newsModal')">닫기</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="librarian_app.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const role = sessionStorage.getItem('userRole');
+        const name = sessionStorage.getItem('userName');
+        if (role !== 'librarian' || !name) {
+            window.location.href = 'index.html';
+            return;
+        }
+        document.getElementById('userNameDisplay').textContent = name;
+        document.getElementById('librarianWelcomeMessage').textContent = `${name} 사서님 환영합니다.`;
+        drawPieChart();
+    });
+
+    function drawPieChart() {
+        const canvas = document.getElementById('pieChart');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const total = 124, books = 42, others = 82;
+        const cx = 80, cy = 80, r = 70;
+
+        // Draw slice helper
+        function slice(start, end, color) {
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.arc(cx, cy, r, start, end);
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+
+        const booksAngle = (books / total) * 2 * Math.PI;
+        slice(-Math.PI / 2, -Math.PI / 2 + booksAngle, '#4f46e5');
+        slice(-Math.PI / 2 + booksAngle, -Math.PI / 2 + 2 * Math.PI, '#f59e0b');
+
+        // Center hole
+        ctx.beginPath();
+        ctx.arc(cx, cy, 44, 0, 2 * Math.PI);
+        ctx.fillStyle = '#fff';
+        ctx.fill();
+
+        // Center text
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 16px Inter';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('124건', cx, cy - 8);
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Inter';
+        ctx.fillText('전체 분석', cx, cy + 10);
+    }
+</script>
+<div id="toastContainer" class="toast-container"></div>
+</body>
+</html>
